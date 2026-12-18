@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lemonade stand register</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lemonade">
+<meta name="application-name" content="Lemonade">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffd23f">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#1d1a10);--sun:#ffd23f;--ink:light-dark(#2b2100,#fff6d6);--soft:light-dark(#6b5a1f,#d9c98f);--card:light-dark(#ffffff,#2a2615);--line:light-dark(#efe3b8,#433c22);--pink:#ff4f7b;--leaf:#2f8f46}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+input{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 10px;width:100%;-webkit-user-select:text;user-select:text}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sun);color:#2b2100;display:flex;align-items:center;gap:12px;padding:12px 20px;flex-wrap:wrap}
+header h1{margin:0;font-size:32px;line-height:1.05;font-weight:800;flex:1}
+.tabs{display:flex;gap:6px;background:#2b210018;padding:5px;border-radius:999px}
+.tabs button{padding:8px 18px;border-radius:999px;font-weight:700;min-height:44px;color:#2b2100}
+.tabs button[aria-selected=true]{background:#2b2100;color:var(--sun)}
+.today{font-weight:700;font-size:15px;width:100%;opacity:.8}
+</style>
+<header>
+  <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="24" rx="17" ry="14" fill="#fff3a6" stroke="#2b2100" stroke-width="2.5"/><path d="M22 10c4-6 10-6 12-5-2 4-7 7-12 5z" fill="#2f8f46" stroke="#2b2100" stroke-width="2"/><path d="M12 24h20M22 13v22M15 17l14 14M29 17L15 31" stroke="#f2c200" stroke-width="2"/></svg>
+  <h1>Lemonade stand</h1>
+  <div class="tabs" role="tablist">
+    <button id="tabSell" role="tab" aria-selected="true">Sell</button>
+    <button id="tabInv" role="tab" aria-selected="false">Inventory</button>
+  </div>
+  <button id="installBtn" class="hide" style="min-height:44px;padding:0 16px;border-radius:999px;background:#2b2100;color:#ffd23f;font-weight:700">Install app</button>
+  <div class="today" id="today">Today: loading…</div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:20px}
+.sell{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.sell{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.prod{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:170px;position:relative;transition:transform .08s}
+.prod:active{transform:scale(.97)}
+.prod .cup{height:58px;width:48px}
+.prod b{font-size:20px;line-height:1.15}
+.prod .pr{font-size:24px;font-weight:800;color:var(--leaf)}
+.prod .st{font-size:14px;color:var(--soft)}
+.prod .st.low{color:var(--pink);font-weight:700}
+.prod[disabled]{opacity:.45;cursor:not-allowed}
+.prod .badge{position:absolute;top:10px;right:10px;background:var(--pink);color:#fff;font-weight:800;border-radius:999px;min-width:34px;height:34px;display:grid;place-items:center;font-size:18px}
+.note{font-size:13px;color:var(--soft);margin:10px 2px 0}
+.cart{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:18px;position:sticky;top:12px}
+.cart h2{margin:0 0 8px;font-size:24px}
+.line{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:2px dashed var(--line)}
+.line .nm{flex:1;font-weight:700;line-height:1.2}
+.line .nm small{display:block;font-weight:500;color:var(--soft);font-size:14px}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:44px;height:44px;border-radius:12px;background:var(--bg);border:2px solid var(--line);font-size:22px;font-weight:800}
+.qty span{min-width:26px;text-align:center;font-weight:800;font-size:19px}
+.lt{min-width:64px;text-align:right;font-weight:700}
+.empty{color:var(--soft);padding:22px 0;text-align:center}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-size:22px;font-weight:800;margin:14px 0}
+.total span:last-child{font-size:36px}
+.big{width:100%;min-height:64px;border-radius:18px;background:var(--pink);color:#fff;font-size:24px;font-weight:800}
+.big[disabled]{opacity:.4;cursor:not-allowed}
+.clear{width:100%;min-height:44px;margin-top:8px;background:none;color:var(--soft);font-weight:700}
+</style>
+<main>
+<section id="sellView" class="sell">
+  <div>
+    <div class="grid" id="grid"><p class="empty">Loading your products…</p></div>
+    <p class="note" id="sampleNote">Products and prices are samples. Change them in the Inventory tab.</p>
+  </div>
+  <aside class="cart">
+    <h2>Current order</h2>
+    <div id="lines"><p class="empty">Tap a product to add it.</p></div>
+    <div class="total"><span>Total</span><span id="total">$0.00</span></div>
+    <button class="big" id="checkout" disabled>Checkout</button>
+    <button class="clear" id="clearCart">Clear order</button>
+  </aside>
+</section>
+
+<style>
+.inv h2{font-size:30px;margin:0 0 4px;line-height:1.05}
+.inv p{margin:0 0 16px;color:var(--soft)}
+.inv table{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden}
+.inv th{background:var(--sun);color:#2b2100;text-align:left;padding:10px 12px;font-size:15px}
+.inv td{padding:10px 12px;border-top:2px solid var(--line);vertical-align:middle}
+.inv td.n{font-weight:700;font-size:18px}
+.restock{display:flex;gap:6px}
+.restock input{width:80px}
+.restock button,.save{min-height:44px;padding:0 14px;border-radius:12px;background:var(--leaf);color:#fff;font-weight:700;white-space:nowrap}
+.saved{font-size:14px;color:var(--leaf);font-weight:700;height:22px;margin-top:10px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:22px}
+.sum div{background:var(--sun);color:#2b2100;border-radius:18px;padding:14px 16px}
+.sum b{display:block;font-size:34px;line-height:1.05}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.tools .save{display:inline-flex;align-items:center;cursor:pointer}
+.save.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+</style>
+<section id="invView" class="inv hide">
+  <h2>Inventory</h2>
+  <p>Edit a name or price and it saves when you tap away. Use Add to restock. Everything is saved on this tablet only.</p>
+  <table class="stack">
+    <thead><tr><th>Product</th><th>Price ($)</th><th>In stock</th><th>Sold today</th><th>Restock</th></tr></thead>
+    <tbody id="invBody"></tbody>
+  </table>
+  <div class="saved" id="saved" aria-live="polite"></div>
+  <div class="sum" id="sum"></div>
+  <div class="tools">
+    <button class="save" id="exportBtn">Export sales (CSV)</button>
+    <button class="save alt" id="backupBtn">Back up everything</button>
+    <label class="save alt" for="restoreIn">Restore backup<input type="file" id="restoreIn" accept=".json,application/json" hidden></label>
+  </div>
+  <p class="note">Export your sales now and then. If this app is deleted or Safari's website data is cleared, the records on this tablet are lost.</p>
+</section>
+</main>
+
+<style>
+.overlay{position:fixed;inset:0;background:#2b2100cc;display:grid;place-items:center;padding:20px;z-index:10}
+.sheet{background:var(--card);border-radius:28px;padding:28px;max-width:520px;width:100%;text-align:center;box-shadow:0 20px 60px #0006}
+.sheet h3{margin:0;font-size:28px;line-height:1.1}
+.sheet .amt{font-size:64px;font-weight:800;line-height:1;margin:14px 0 6px;color:var(--leaf)}
+.sheet ul{list-style:none;padding:0;margin:14px 0;text-align:left;border-top:2px dashed var(--line)}
+.sheet li{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:2px dashed var(--line);font-weight:600}
+.sheet .row{display:flex;gap:10px;margin-top:16px}
+.sheet .row button{flex:1;min-height:60px;border-radius:16px;font-size:20px;font-weight:800}
+.ok{background:var(--leaf);color:#fff}.no{background:var(--bg);border:2px solid var(--line)!important}
+.check{width:110px;height:110px;margin:0 auto 10px;border-radius:50%;background:var(--leaf);display:grid;place-items:center;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+<div class="overlay hide" id="payOv" role="dialog" aria-modal="true" aria-labelledby="payT">
+  <div class="sheet">
+    <h3 id="payT">Charge on the card machine</h3>
+    <div class="amt" id="payAmt">$0.00</div>
+    <ul id="payList"></ul>
+    <p style="margin:0;color:var(--soft)">Enter this amount on the card machine. Once the card is approved, tap Payment approved.</p>
+    <div class="row"><button class="no" id="payCancel">Back</button><button class="ok" id="payOk">Payment approved</button></div>
+  </div>
+</div>
+<div class="overlay hide" id="doneOv" role="dialog" aria-modal="true" aria-labelledby="doneT">
+  <div class="sheet">
+    <div class="check"><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h3 id="doneT">Purchase complete!</h3>
+    <div class="amt" id="doneAmt" style="font-size:44px">$0.00</div>
+    <p style="margin:0;color:var(--soft)">Thank you! Enjoy your lemonade.</p>
+    <div class="row"><button class="ok" id="doneNext">Next customer</button></div>
+  </div>
+</div>
+
+<script>
+{
+const DEFAULTS=[
+  {id:"p1",name:"Classic Lemonade",price:300,stock:40,color:"#ffe066",order:1},
+  {id:"p2",name:"Pink Lemonade",price:350,stock:30,color:"#ff9eb5",order:2},
+  {id:"p3",name:"Strawberry Lemonade",price:400,stock:25,color:"#ff5c6c",order:3},
+  {id:"p4",name:"Large Lemonade",price:500,stock:20,color:"#ffd23f",order:4},
+  {id:"p5",name:"Lemon Cookie",price:150,stock:30,color:"#e9c46a",order:5}
+];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=c=>"$"+(c/100).toFixed(2);
+const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let products=null,sales=[],cart={},db=null,mode="loading";
+
+/* ---------- storage (on this iPad only) ---------- */
+const LS="lemonadePOS.v1";
+function load(){try{return JSON.parse(localStorage.getItem(LS))||null}catch(e){return null}}
+function persist(){try{localStorage.setItem(LS,JSON.stringify({products,sales}));return true}catch(e){flash("Couldn't save on this tablet — storage may be full.");return false}}
+async function saveProduct(){persist()}
+async function saveSale(s){sales.push(s);persist()}
+let allSales=[];
+function start(){
+  const d=load();
+  products=d?.products||DEFAULTS.map(p=>({...p}));
+  allSales=d?.sales||[];
+  sales=allSales;
+  mode="local";
+  renderAll();
+  try{navigator.storage?.persist?.()}catch(e){}
+}
+/* ---------- render ---------- */
+const cup=c=>`<svg class="cup" viewBox="0 0 48 58" aria-hidden="true"><path d="M34 2l-6 14" stroke="#2f8f46" stroke-width="3" stroke-linecap="round"/><path d="M6 14h36l-4 40a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="${esc(c||'#ffe066')}" stroke="#2b2100" stroke-width="2.5"/><path d="M8 24h32" stroke="#fff" stroke-width="2.5" opacity=".6"/><circle cx="40" cy="12" r="7" fill="#fff3a6" stroke="#2b2100" stroke-width="2"/></svg>`;
+function inCart(id){return cart[id]||0}
+function renderGrid(){
+  if(!products)return;
+  if(!products.length){
+    $("grid").innerHTML=`<div class="empty" style="grid-column:1/-1">No products yet.<br><button class="big" id="setup" style="max-width:320px;margin-top:12px">Set up my 5 products</button></div>`;
+    $("setup").onclick=async()=>{products=DEFAULTS.map(p=>({...p}));renderAll();for(const p of products)await saveProduct(p)};
+    return;
+  }
+  $("grid").innerHTML=products.map(p=>{
+    const left=p.stock-inCart(p.id),out=left<=0;
+    return `<button class="prod" data-id="${esc(p.id)}" ${p.stock<=0?"disabled":""} aria-label="Add ${esc(p.name)}">
+      ${inCart(p.id)?`<span class="badge">${inCart(p.id)}</span>`:""}
+      ${cup(p.color)}<b>${esc(p.name)}</b><span class="pr">${money(p.price)}</span>
+      <span class="st ${left<=5?"low":""}">${p.stock<=0?"Sold out":out?"None left":left+" left"}</span></button>`}).join("");
+}
+function cartTotal(){return products?Object.entries(cart).reduce((t,[id,q])=>{const p=products.find(x=>x.id===id);return t+(p?p.price*q:0)},0):0}
+function renderCart(){
+  const items=Object.entries(cart).filter(([id,q])=>q>0&&products?.find(p=>p.id===id));
+  $("lines").innerHTML=items.length?items.map(([id,q])=>{const p=products.find(x=>x.id===id);
+    return `<div class="line"><div class="nm">${esc(p.name)}<small>${money(p.price)} each</small></div>
+    <div class="qty"><button data-dec="${esc(id)}" aria-label="One less">−</button><span>${q}</span><button data-inc="${esc(id)}" aria-label="One more">+</button></div>
+    <div class="lt">${money(p.price*q)}</div></div>`}).join(""):`<p class="empty">Tap a product to add it.</p>`;
+  const t=cartTotal();$("total").textContent=money(t);
+  $("checkout").disabled=!items.length;
+  $("checkout").textContent=items.length?"Checkout "+money(t):"Checkout";
+}
+function todays(){return sales.filter(s=>s.day===dayKey())}
+function soldToday(id){return todays().reduce((n,s)=>n+(s.items||[]).filter(i=>i.id===id).reduce((a,i)=>a+i.qty,0),0)}
+function renderSummary(){
+  const ts=todays(),rev=ts.reduce((t,s)=>t+(s.total||0),0),units=ts.reduce((t,s)=>t+(s.items||[]).reduce((a,i)=>a+i.qty,0),0);
+  $("today").textContent=`Today: ${ts.length} order${ts.length===1?"":"s"} · ${units} item${units===1?"":"s"} · ${money(rev)}`;
+  $("sum").innerHTML=`<div>Orders today<b>${ts.length}</b></div><div>Items sold today<b>${units}</b></div><div>Card sales today<b>${money(rev)}</b></div>`;
+}
+function renderInv(){
+  if(!products)return;
+  if(document.activeElement?.closest?.("#invBody"))return; // don't redraw while typing
+  $("invBody").innerHTML=products.map(p=>`<tr>
+    <td class="n"><input id="nm_${esc(p.id)}" data-f="name" data-id="${esc(p.id)}" value="${esc(p.name)}" aria-label="Name"></td>
+    <td><input id="pr_${esc(p.id)}" data-f="price" data-id="${esc(p.id)}" inputmode="decimal" value="${(p.price/100).toFixed(2)}" aria-label="Price"></td>
+    <td><input id="st_${esc(p.id)}" data-f="stock" data-id="${esc(p.id)}" inputmode="numeric" value="${p.stock}" aria-label="In stock"></td>
+    <td>${soldToday(p.id)}</td>
+    <td><div class="restock"><input id="rs_${esc(p.id)}" inputmode="numeric" placeholder="+0" aria-label="Amount to add"><button data-add="${esc(p.id)}">Add</button></div></td></tr>`).join("");
+}
+function renderAll(){
+  $("sampleNote").classList.toggle("hide",!products||!products.length||products.some(p=>!DEFAULTS.find(d=>d.id===p.id&&d.name===p.name&&d.price===p.price)));
+  renderGrid();renderCart();renderSummary();renderInv();
+}
+let ft;function flash(m){$("saved").textContent=m;clearTimeout(ft);ft=setTimeout(()=>$("saved").textContent="",2500)}
+
+/* ---------- events ---------- */
+$("grid").addEventListener("click",e=>{
+  const b=e.target.closest(".prod");if(!b||b.disabled)return;
+  const p=products.find(x=>x.id===b.dataset.id);if(!p)return;
+  if(inCart(p.id)>=p.stock)return;
+  cart[p.id]=inCart(p.id)+1;renderGrid();renderCart();
+});
+$("lines").addEventListener("click",e=>{
+  const i=e.target.dataset.inc,d=e.target.dataset.dec;
+  if(i){const p=products.find(x=>x.id===i);if(p&&inCart(i)<p.stock)cart[i]++}
+  if(d){cart[d]--;if(cart[d]<=0)delete cart[d]}
+  renderGrid();renderCart();
+});
+$("clearCart").onclick=()=>{cart={};renderGrid();renderCart()};
+$("checkout").onclick=()=>{
+  const t=cartTotal();if(!t)return;
+  $("payAmt").textContent=money(t);
+  $("payList").innerHTML=Object.entries(cart).map(([id,q])=>{const p=products.find(x=>x.id===id);return p?`<li><span>${q} × ${esc(p.name)}</span><span>${money(p.price*q)}</span></li>`:""}).join("");
+  $("payOv").classList.remove("hide");$("payOk").focus();
+};
+$("payCancel").onclick=()=>$("payOv").classList.add("hide");
+let busy=false;
+$("payOk").onclick=async()=>{
+  if(busy)return;busy=true;
+  const items=Object.entries(cart).map(([id,qty])=>{const p=products.find(x=>x.id===id);return p&&{id,name:p.name,price:p.price,qty}}).filter(Boolean);
+  const total=items.reduce((t,i)=>t+i.price*i.qty,0);
+  const sale={id:Date.now()+"-"+Math.random().toString(36).slice(2,7),day:dayKey(),time:new Date().toLocaleTimeString(),items,total,method:"card"};
+  for(const i of items){const p=products.find(x=>x.id===i.id);p.stock=Math.max(0,p.stock-i.qty)}
+  cart={};
+  $("payOv").classList.add("hide");$("doneAmt").textContent=money(total)+" paid by card";$("doneOv").classList.remove("hide");$("doneNext").focus();
+  renderAll();
+  for(const i of items)await saveProduct(products.find(x=>x.id===i.id));
+  await saveSale(sale);renderSummary();renderInv();
+  busy=false;
+};
+$("doneNext").onclick=()=>$("doneOv").classList.add("hide");
+
+$("invBody").addEventListener("change",e=>{
+  const el=e.target,f=el.dataset.f;if(!f)return;
+  const p=products.find(x=>x.id===el.dataset.id);if(!p)return;
+  if(f==="name"){const v=el.value.trim();if(!v){el.value=p.name;return}p.name=v}
+  if(f==="price"){const v=Math.round(parseFloat(el.value.replace(/[^0-9.]/g,""))*100);if(!(v>=0)){el.value=(p.price/100).toFixed(2);return}p.price=v;el.value=(v/100).toFixed(2)}
+  if(f==="stock"){const v=parseInt(el.value,10);if(!(v>=0)){el.value=p.stock;return}p.stock=v}
+  saveProduct(p);flash("Saved ✓");renderGrid();renderCart();
+  $("sampleNote").classList.add("hide");
+});
+$("invBody").addEventListener("click",e=>{
+  const id=e.target.dataset.add;if(!id)return;
+  const inp=$("rs_"+id),n=parseInt(inp.value,10),p=products.find(x=>x.id===id);
+  if(!p||!(n>0)){inp.focus();return}
+  p.stock+=n;inp.value="";$("st_"+id).value=p.stock;
+  saveProduct(p);flash(`Added ${n} to ${p.name} ✓`);renderGrid();
+});
+
+function tab(sell){
+  $("tabSell").setAttribute("aria-selected",sell);$("tabInv").setAttribute("aria-selected",!sell);
+  $("sellView").classList.toggle("hide",!sell);$("invView").classList.toggle("hide",sell);
+  if(!sell){document.activeElement?.blur();renderInv()}
+}
+$("tabSell").onclick=()=>tab(true);$("tabInv").onclick=()=>tab(false);
+
+/* ---------- export / backup ---------- */
+function download(name,text,type){
+  const blob=new Blob([text],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+$("exportBtn").onclick=()=>{
+  if(!sales.length){flash("No sales yet.");return}
+  const rows=[["Date","Time","Order ID","Product","Qty","Unit price","Line total","Order total","Payment"]];
+  for(const s of sales)for(const i of s.items)rows.push([s.day,s.time,s.id,i.name,i.qty,(i.price/100).toFixed(2),(i.price*i.qty/100).toFixed(2),(s.total/100).toFixed(2),"Card"]);
+  download("lemonade-sales-"+dayKey()+".csv",rows.map(r=>r.map(q).join(",")).join("\n"),"text/csv");
+};
+$("backupBtn").onclick=()=>download("lemonade-backup-"+dayKey()+".json",JSON.stringify({products,sales},null,1),"application/json");
+$("restoreIn").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.products)||!Array.isArray(d.sales))throw 0;
+    products=d.products;sales=d.sales;persist();renderAll();flash("Backup restored ✓")}
+  catch(err){flash("That file isn't a lemonade backup.")}
+  e.target.value="";
+};
+
+let deferred=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("installBtn").classList.remove("hide")});
+$("installBtn").onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$("installBtn").classList.add("hide")};
+addEventListener("appinstalled",()=>$("installBtn").classList.add("hide"));
+start();
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
