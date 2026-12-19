@@ -1,12 +1,12 @@
 {
-  "name": "Lemonade Stand Register",
-  "short_name": "Lemonade",
+  "name": "Hydration Station",
+  "short_name": "Hydration",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "landscape",
-  "background_color": "#fffaf0",
-  "theme_color": "#ffd23f",
+  "background_color": "#f2faff",
+  "theme_color": "#9fd8f7",
   "icons": [
     {
       "src": "icon-192.png",
